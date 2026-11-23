@@ -1,0 +1,55 @@
+:root {
+  /* brand (taken from the logo) */
+  --brand: #1d6fd1;
+  --brand-strong: #1558a8;
+  --brand-soft: #e6f0fb;
+  --accent: #7fd4ff;
+  --ink: #1e2a36;
+
+  /* surfaces */
+  --bg: #f3f6fa;
+  --surface: #ffffff;
+  --surface-2: #f7f9fc;
+  --border: #e2e8f0;
+  --border-strong: #cbd5e1;
+  --text: #1e2a36;
+  --text-muted: #5b6b7c;
+  --text-faint: #8a98a8;
+
+  /* status */
+  --good: #15803d;   --good-soft: #e3f6ea;
+  --warn: #b45309;   --warn-soft: #fdf1dc;
+  --bad: #b91c1c;    --bad-soft: #fde8e8;
+  --info: #1d6fd1;   --info-soft: #e6f0fb;
+  --violet: #6d4fd6; --violet-soft: #eee9fc;
+
+  /* charts */
+  --chart-1: #1d6fd1;
+  --chart-2: #14a39a;
+  --chart-3: #8b5cf6;
+  --chart-4: #f59e0b;
+  --chart-5: #ef6a5b;
+  --chart-6: #64748b;
+  --chart-grid: #e8edf3;
+
+  /* shape + motion */
+  --radius-sm: 8px;
+  --radius: 12px;
+  --radius-lg: 18px;
+  --shadow-sm: 0 1px 2px rgba(20, 35, 55, .06);
+  --shadow: 0 4px 16px rgba(20, 35, 55, .08);
+  --shadow-lg: 0 18px 48px rgba(20, 35, 55, .22);
+  --ease: cubic-bezier(.2, .7, .2, 1);
+
+  /* layout */
+  --sidebar-w: 256px;
+  --topbar-h: 68px;
+  --gutter: 24px;
+
+  --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+@media (max-width: 720px) {
+  :root { --gutter: 14px; --topbar-h: 60px; }
+}

@@ -1,0 +1,43 @@
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --brand: #4a9cf0;
+  --brand-strong: #7bb8f7;
+  --brand-soft: #16304d;
+  --bg: #0e151d;
+  --surface: #151f2a;
+  --surface-2: #1a2634;
+  --border: #243344;
+  --border-strong: #344a60;
+  --text: #e6edf5;
+  --text-muted: #9fb0c2;
+  --text-faint: #71859a;
+
+  --good: #4ade80;   --good-soft: #12301f;
+  --warn: #fbbf24;   --warn-soft: #36290f;
+  --bad: #f87171;    --bad-soft: #3a1717;
+  --info: #60a5fa;   --info-soft: #14304f;
+  --violet: #a78bfa; --violet-soft: #28204a;
+
+  --chart-1: #4a9cf0;
+  --chart-2: #2dd4bf;
+  --chart-3: #a78bfa;
+  --chart-4: #fbbf24;
+  --chart-5: #fb7185;
+  --chart-6: #94a3b8;
+  --chart-grid: #243344;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, .4);
+  --shadow: 0 4px 16px rgba(0, 0, 0, .35);
+  --shadow-lg: 0 18px 48px rgba(0, 0, 0, .6);
+}
+
+:root[data-theme="dark"] .brand-mark,
+:root[data-theme="dark"] .login-brand-mark { background: #fff; }
+:root[data-theme="dark"] .login-card { background: rgba(21, 31, 42, .82); }
+:root[data-theme="dark"] input,
+:root[data-theme="dark"] select,
+:root[data-theme="dark"] textarea { color-scheme: dark; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
