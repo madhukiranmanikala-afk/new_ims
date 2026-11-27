@@ -3,7 +3,7 @@
  * (for example after you deploy it: 'https://your-api.onrender.com/api').
  */
 export const CONFIG = {
-  API_URL: 'http://localhost:5000/api',
+  API_URL: 'http://localhost:5001/api',
   APP_NAME: 'Inventory Management',
   LOCALE: 'en-IN',
   CURRENCY: 'INR',

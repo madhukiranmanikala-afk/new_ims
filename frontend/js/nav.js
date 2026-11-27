@@ -17,11 +17,12 @@ export const PAGES = {
   customers: { label: 'Customers', icon: 'users', subtitle: 'Who you sell to' },
   orders: { label: 'Orders', icon: 'cart', subtitle: 'Sales orders from placement to delivery' },
   users: { label: 'Users & roles', icon: 'shield', subtitle: 'Control who can sign in and what they can do' },
+  activity: { label: 'Activity History', icon: 'activity', subtitle: 'Team logins, sessions and attendance' },
 };
 
 /** Which pages each role sees in the sidebar (the API enforces the same rules). */
 export const NAV = {
-  owner: ['dashboard', 'products', 'categories', 'stock', 'suppliers', 'purchases', 'customers', 'orders', 'users'],
+  owner: ['dashboard', 'products', 'categories', 'stock', 'suppliers', 'purchases', 'customers', 'orders', 'users', 'activity'],
   product_manager: ['dashboard', 'products', 'categories'],
   sales_manager: ['dashboard', 'orders', 'customers', 'products'],
   stock_manager: ['dashboard', 'stock', 'products'],

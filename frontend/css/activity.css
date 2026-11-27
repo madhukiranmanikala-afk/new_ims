@@ -1,0 +1,93 @@
+/* Activity History page + attendance widget (additive only - no existing styles changed) */
+
+/* ---------- filter bar ---------- */
+.filter-card { padding: 12px 14px; margin-bottom: 16px; }
+.filter-bar { display: flex; align-items: flex-end; gap: 10px; flex-wrap: wrap; }
+.filter-bar .search { flex: 1 1 240px; min-width: 200px; }
+.filter-bar .search .icon { top: 10px; }
+.filter-bar .search .input { height: 38px; }
+.filter-field {
+  display: flex; flex-direction: column; gap: 4px; min-width: 0;
+  font-size: 11px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--text-muted);
+}
+.filter-field .input, .filter-field .select { height: 38px; }
+.filter-field .select.compact { min-width: 150px; }
+.filter-actions { display: flex; gap: 8px; margin-left: auto; }
+
+/* ---------- tabs ---------- */
+.tabs-scroll { max-width: 100%; overflow-x: auto; }
+.tabs-scroll .tabs { margin-bottom: 0; }
+
+/* ---------- table helpers ---------- */
+.table-loading { padding: 18px; display: grid; gap: 14px; }
+.pager { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.pager-btns { display: flex; gap: 8px; }
+.cell-nowrap { white-space: nowrap; }
+
+/* ---------- responsive ---------- */
+@media (max-width: 720px) {
+  .filter-bar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .filter-bar .search { grid-column: 1 / -1; min-width: 0; }
+  .filter-field .select.compact { min-width: 0; width: 100%; }
+  .filter-actions { grid-column: 1 / -1; margin-left: 0; }
+  .filter-actions .btn { flex: 1; }
+}
+@media (max-width: 520px) {
+  .filter-bar { grid-template-columns: 1fr; }
+  .filter-card { padding: 12px; }
+}
+
+/* =============================================================================
+   Top-bar Check In / Check Out widget
+   ============================================================================= */
+.attendance-slot { display: flex; align-items: center; min-width: 0; }
+.att-widget {
+  display: flex; align-items: center; gap: 10px; height: 44px; min-width: 0;
+  padding: 4px 6px 4px 10px; background: var(--surface);
+  border: 1px solid var(--border); border-radius: 12px;
+}
+.att-widget[hidden] { display: none; }
+.att-dot { width: 7px; height: 7px; border-radius: 50%; flex: none; background: var(--text-faint); }
+.att-dot.is-on { background: var(--good); animation: pulse 2s infinite; }
+
+.att-meta { min-width: 0; line-height: 1.25; }
+.att-meta strong { display: block; font-size: 12px; font-weight: 650; white-space: nowrap; }
+.att-meta span {
+  display: block; font-size: 11px; color: var(--text-muted); white-space: nowrap;
+  max-width: 132px; overflow: hidden; text-overflow: ellipsis;
+}
+.att-clock { display: flex; flex-direction: column; line-height: 1.2; text-align: right; }
+.att-clock strong { font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.att-sub { font-size: 10.5px; color: var(--text-muted); white-space: nowrap; }
+
+.att-btn { height: 32px; padding: 0 12px; font-size: 13px; border-radius: 9px; }
+.att-btn.btn-in { background: var(--good); border-color: transparent; color: #fff; }
+.att-btn.btn-in:hover { background: var(--good); border-color: transparent; filter: brightness(.94); }
+.att-btn.btn-out { background: var(--bad); border-color: transparent; color: #fff; }
+.att-btn.btn-out:hover { background: var(--bad); border-color: transparent; filter: brightness(.94); }
+.att-btn.is-loading { opacity: .7; cursor: progress; }
+:root[data-theme="dark"] .att-btn.btn-in,
+:root[data-theme="dark"] .att-btn.btn-out { color: #06121f; }
+.att-short { display: none; }
+
+@media (max-width: 1180px) {
+  .att-meta { display: none; }
+}
+@media (max-width: 900px) {
+  .att-sub { display: none; }
+}
+@media (max-width: 720px) {
+  .att-clock { display: none; }
+  .att-widget { padding: 4px 6px; gap: 6px; }
+  .att-long { display: none; }
+  .att-short { display: inline; }
+}
+
+/* =============================================================================
+   "My Attendance" card on each dashboard
+   ============================================================================= */
+.my-attendance { margin-top: 16px; }
+@media (min-width: 641px) {
+  .my-attendance .table-wrap { max-height: 380px; overflow: auto; }
+  .my-attendance thead th { position: sticky; top: 0; z-index: 1; }
+}

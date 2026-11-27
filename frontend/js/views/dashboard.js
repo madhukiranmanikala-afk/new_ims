@@ -2,6 +2,7 @@ import { api } from '../api.js';
 import { CONFIG } from '../config.js';
 import { can } from '../nav.js';
 import { esc, icon, money, num, compact, formatCell, tableHTML, stateHTML } from '../ui.js';
+import { myAttendanceCard } from '../my-attendance.js';
 
 const css = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 const palette = () => [1, 2, 3, 4, 5, 6].map((i) => css(`--chart-${i}`));
@@ -59,6 +60,7 @@ function chartConfig(spec) {
 export async function render(container, ctx) {
   let charts = [];
   let data = null;
+  let attendanceHtml = '';
   let timer = null;
   const destroyCharts = () => { charts.forEach((c) => c.destroy()); charts = []; };
 
@@ -90,7 +92,8 @@ export async function render(container, ctx) {
       <div class="grid table-grid">
         ${data.tables.map((t) => `<section class="card table-card"><div class="card-head" style="padding-bottom:12px"><h3>${esc(t.title)}</h3>${t.link && can(ctx.user, t.link.replace('#/', '')) ? `<a href="${esc(t.link)}" class="btn btn-sm btn-ghost">View all</a>` : ''}</div>
           ${tableHTML(t.columns.map((c) => ({ ...c, render: undefined })), t.rows, { empty: 'Nothing to show yet' })}</section>`).join('')}
-      </div>`;
+      </div>
+      ${attendanceHtml}`;
     drawCharts();
   }
 
@@ -98,6 +101,7 @@ export async function render(container, ctx) {
     if (initial) container.innerHTML = `<div class="grid kpi-row">${Array(4).fill(stateHTML.loading()).join('')}</div>`;
     try {
       data = await api.get('/dashboard');
+      attendanceHtml = await myAttendanceCard();
       ctx.setHeader(data.title, data.subtitle);
       draw();
     } catch (e) {
@@ -106,11 +110,13 @@ export async function render(container, ctx) {
   }
 
   const onTheme = () => drawCharts();
+  const onAttendance = () => { if (!document.hidden) load(false); };
   window.addEventListener('themechange', onTheme);
+  window.addEventListener('attendance:changed', onAttendance);
   container.onclick = (e) => { if (e.target.closest('[data-refresh]')) load(false); else if (e.target.closest('[data-retry]')) load(true); };
 
   await load(true);
   if (CONFIG.DASHBOARD_REFRESH_MS > 0) timer = setInterval(() => { if (!document.hidden) load(false); }, CONFIG.DASHBOARD_REFRESH_MS);
 
-  return () => { clearInterval(timer); destroyCharts(); window.removeEventListener('themechange', onTheme); container.onclick = null; };
+  return () => { clearInterval(timer); destroyCharts(); window.removeEventListener('themechange', onTheme); window.removeEventListener('attendance:changed', onAttendance); container.onclick = null; };
 }

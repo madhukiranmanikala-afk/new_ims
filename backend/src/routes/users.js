@@ -29,9 +29,10 @@ router.get('/', wrap(async (_req, res) => {
 router.post('/', wrap(async (req, res) => {
   const f = fields(req.body, { passwordRequired: true });
   const hash = await bcrypt.hash(f.password, 10);
+  const branchId = req.body.branch_id || (f.role === 'purchase_manager' ? 3 : (['product_manager', 'stock_manager'].includes(f.role) ? 2 : 1));
   const { rows } = await query(
-    `insert into users (name, email, password_hash, role, active) values ($1,$2,$3,$4,$5) returning ${COLUMNS}`,
-    [f.name, f.email, hash, f.role, f.active]);
+    `insert into users (name, email, password_hash, role, active, branch_id) values ($1,$2,$3,$4,$5,$6) returning ${COLUMNS}`,
+    [f.name, f.email, hash, f.role, f.active, branchId]);
   res.status(201).json(rows[0]);
 }));
 

@@ -23,6 +23,7 @@ const ICONS = {
   clipboard: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM9 12h6M9 16h4"/>',
   users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 4.5a3.5 3.5 0 0 1 0 7M18 14.3c2.2.6 3.5 2.4 3.5 5.7"/>',
   cart: '<circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.7 12.4a2 2 0 0 0 2 1.6h8a2 2 0 0 0 2-1.5L21.5 8H6"/>',
+  activity: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
   shield: '<path d="M12 2 4 5v6c0 5 3.4 8.7 8 10 4.6-1.3 8-5 8-10V5z"/><path d="m9 12 2 2 4-4"/>',
   sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
   moon: '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
@@ -33,6 +34,11 @@ const ICONS = {
   x: '<path d="M18 6 6 18M6 6l12 12"/>',
   refresh: '<path d="M21 12a9 9 0 0 1-15.5 6.2L3 16M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M3 21v-5h5"/>',
   alert: '<path d="m10.3 3.9-8.5 14.7A2 2 0 0 0 3.5 21.5h17a2 2 0 0 0 1.7-2.9L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/>',
+  bell: '<path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>',
+  bellOff: '<path d="M13.73 21a2 2 0 0 1-3.46 0"/><path d="M18.63 13A17.89 17.89 0 0 1 18 8"/><path d="M6.26 6.26A5.86 5.86 0 0 0 6 8c0 7-3 9-3 9h14"/><path d="M1 1l22 22"/>',
+  check: '<polyline points="20 6 9 17 4 12"/>',
+  volume: '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>',
+  volumeX: '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/>',
 };
 export const icon = (name) => `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name] || ''}</svg>`;
 
@@ -165,9 +171,15 @@ export function fieldHTML(f, value) {
   } else if (f.type === 'checkbox') {
     return `<div class="field ${f.full ? 'full' : ''}"><span class="label">${esc(f.label)}</span><label class="check"><input type="checkbox" name="${f.name}" ${value === undefined ? (f.default ? 'checked' : '') : (value ? 'checked' : '')}> ${esc(f.checkLabel || 'Yes')}</label>${f.help ? `<span class="help">${esc(f.help)}</span>` : ''}</div>`;
   } else {
+    const isTel = f.type === 'tel';
+    const pattern = f.pattern || (isTel ? '^[+]?[0-9\\s\\-().]{7,25}$' : '');
+    const title = f.title || (isTel ? 'Please enter a valid mobile number (digits only, no letters)' : '');
+    const inputmode = f.inputmode || (isTel ? 'tel' : '');
+    const placeholder = f.placeholder || (isTel ? 'e.g. 9876543210' : '');
     control = `<input class="input" id="${id}" name="${f.name}" type="${f.type || 'text'}" value="${esc(v)}" ${req}
-      ${f.min !== undefined ? `min="${f.min}"` : ''} ${f.step ? `step="${f.step}"` : ''} ${f.placeholder ? `placeholder="${esc(f.placeholder)}"` : ''}
-      ${f.type === 'password' ? 'autocomplete="new-password"' : ''} maxlength="${f.maxlength || 200}">`;
+      ${f.min !== undefined ? `min="${f.min}"` : ''} ${f.step ? `step="${f.step}"` : ''} ${placeholder ? `placeholder="${esc(placeholder)}"` : ''}
+      ${pattern ? `pattern="${esc(pattern)}"` : ''} ${title ? `title="${esc(title)}"` : ''} ${inputmode ? `inputmode="${esc(inputmode)}"` : ''}
+      ${f.type === 'password' ? 'autocomplete="new-password"' : ''} maxlength="${f.maxlength || (isTel ? 25 : 200)}">`;
   }
   return `<div class="field ${f.full ? 'full' : ''}"><label for="${id}">${esc(f.label)}${f.required ? ' <span class="faint">*</span>' : ''}</label>${control}${f.help ? `<span class="help">${esc(f.help)}</span>` : ''}</div>`;
 }

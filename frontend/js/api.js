@@ -2,15 +2,37 @@ import { CONFIG } from './config.js';
 
 const TOKEN_KEY = 'inv_token';
 const USER_KEY = 'inv_user';
+const SESSION_KEY = 'inv_session_id';
 
 export const session = {
   get token() { try { return localStorage.getItem(TOKEN_KEY); } catch (_) { return null; } },
   get user() { try { return JSON.parse(localStorage.getItem(USER_KEY) || 'null'); } catch (_) { return null; } },
-  save(token, user) {
-    try { localStorage.setItem(TOKEN_KEY, token); localStorage.setItem(USER_KEY, JSON.stringify(user)); } catch (_) { /* ignore */ }
+  get sessionId() { try { return localStorage.getItem(SESSION_KEY); } catch (_) { return null; } },
+  save(token, user, sessionId) {
+    try {
+      localStorage.setItem(TOKEN_KEY, token);
+      localStorage.setItem(USER_KEY, JSON.stringify(user));
+      if (sessionId) localStorage.setItem(SESSION_KEY, sessionId);
+    } catch (_) { /* ignore */ }
   },
   clear() {
-    try { localStorage.removeItem(TOKEN_KEY); localStorage.removeItem(USER_KEY); } catch (_) { /* ignore */ }
+    try { localStorage.removeItem(TOKEN_KEY); localStorage.removeItem(USER_KEY); localStorage.removeItem(SESSION_KEY); } catch (_) { /* ignore */ }
+  },
+  /** Tell the API this session ended, then clear local state. Fire-and-forget. */
+  end() {
+    const token = this.token;
+    const sessionId = this.sessionId;
+    try {
+      if (token && sessionId) {
+        fetch(`${CONFIG.API_URL}/auth/logout`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+          body: JSON.stringify({ session_id: sessionId }),
+          keepalive: true,
+        }).catch(() => { /* ignore - the session will expire after 12h */ });
+      }
+    } catch (_) { /* ignore */ }
+    this.clear();
   },
 };
 

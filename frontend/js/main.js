@@ -2,6 +2,8 @@ import { api, session } from './api.js';
 import { CONFIG } from './config.js';
 import { NAV, PAGES, ROLE_LABELS, can } from './nav.js';
 import { esc, icon, initials, toast } from './ui.js';
+import { setupNotifications, fetchNotifications } from './notifications.js';
+import { setupAttendanceWidget } from './attendance-widget.js';
 
 const VIEWS = {
   dashboard: () => import('./views/dashboard.js'),
@@ -13,6 +15,7 @@ const VIEWS = {
   customers: () => import('./views/customers.js'),
   orders: () => import('./views/orders.js'),
   users: () => import('./views/users.js'),
+  activity: () => import('./views/activity.js'),
 };
 
 const $ = (s) => document.querySelector(s);
@@ -53,6 +56,14 @@ function buildShell() {
     <button class="icon-btn menu-btn" data-menu aria-label="Open menu" aria-expanded="false" aria-controls="sidebar">${icon('menu')}</button>
     <div class="topbar-title"><h1 id="page-title"></h1><p id="page-sub"></p></div>
     <div class="topbar-actions">
+      <div class="attendance-slot" id="attendance-widget"></div>
+      <div class="notification-wrap" id="notification-wrap">
+        <button class="icon-btn notification-btn" id="notification-btn" aria-label="Notifications & Alerts" aria-expanded="false" title="Notifications & Alerts">
+          ${icon('bell')}
+          <span class="notification-badge" id="notification-badge" style="display:none">0</span>
+        </button>
+        <div class="notification-dropdown" id="notification-dropdown" style="display:none" role="region" aria-label="Notifications & Alerts Panel"></div>
+      </div>
       <button class="icon-btn" data-theme-toggle aria-label="Toggle dark mode">${icon(currentTheme() === 'dark' ? 'sun' : 'moon')}</button>
       <div class="avatar" title="${esc(user.name)}" aria-hidden="true">${esc(initials(user.name))}</div>
     </div>`;
@@ -92,6 +103,7 @@ async function route() {
   window.scrollTo(0, 0);
 
   try {
+    fetchNotifications(true);
     const mod = await VIEWS[page]();
     if (token !== navToken) return;
     const fn = await mod.render(view, { user, setHeader });
@@ -104,23 +116,54 @@ async function route() {
 }
 
 function logout() {
-  session.clear();
+  session.end();
   location.replace('/index.html');
 }
 
 /* ---------- start ---------- */
 async function start() {
-  if (!session.token) { location.replace('/index.html'); return; }
+  // Check for expired session parameter
+  const urlParams = new URLSearchParams(location.search);
+  const isExpired = urlParams.get('expired') === '1';
+
+  if (!session.token) {
+    // If coming from expired session, show message
+    if (isExpired) {
+      $('#view').innerHTML = `<div class="card error-state"><strong>Your session has expired</strong><p>Please sign in again to continue.</p><button class="btn" onclick="location.reload()">Sign in</button></div>`;
+    } else {
+      location.replace('/index.html');
+    }
+    return;
+  }
+
   try {
     user = (await api.get('/auth/me')).user;
     session.save(session.token, user);
   } catch (e) {
-    if (e.status === 401) return; // api.js already redirected
+    if (e.status === 401) {
+      // Session expired - clear and redirect
+      sessionClearAndRedirect();
+      return;
+    }
     $('#view').innerHTML = `<div class="card error-state"><strong>Can't reach the server</strong><p>${esc(e.message)}</p><button class="btn" onclick="location.reload()">Try again</button></div>`;
     return;
   }
 
+  // If coming from expired session, clear the flag after successful login
+  if (isExpired) {
+    // Remove the expired parameter from history
+    history.replaceState(history.state, '', '/app.html#/dashboard');
+  }
+
   buildShell();
+  setupNotifications();
+  setupAttendanceWidget();
+
+  // Listen for session expiry from attendance widget
+  window.addEventListener('attendance:session-expired', () => {
+    sessionClearAndRedirect();
+  });
+
   document.addEventListener('click', (e) => {
     if (e.target.closest('[data-menu]')) setNav(!document.body.classList.contains('nav-open'));
     else if (e.target.closest('.sidebar-scrim')) setNav(false);
@@ -135,6 +178,12 @@ async function start() {
   window.addEventListener('offline', () => toast('You are offline', 'error'));
 
   route();
+}
+
+/** Clear session storage and redirect to login page. */
+function sessionClearAndRedirect() {
+  api.session.clear();
+  window.location.replace('/index.html?expired=1');
 }
 
 start();

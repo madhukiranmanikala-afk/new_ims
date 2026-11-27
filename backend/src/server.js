@@ -85,6 +85,18 @@ app.use('/api/purchase-orders', require('./routes/purchaseOrders'));
 app.use('/api/customers', require('./routes/customers'));
 app.use('/api/orders', require('./routes/orders'));
 app.use('/api/users', require('./routes/users'));
+app.use('/api/attendance', require('./routes/attendance'));
+app.use('/api/activity', require('./routes/activity'));
+app.use('/api/notifications', require('./routes/notifications'));
+
+app.get('/api/branches', async (_req, res) => {
+  try {
+    const { rows } = await query('select id, name, code, address, is_active from branches where is_active order by id');
+    res.json(rows);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
 
 // API NOT FOUND
 app.use('/api', (_req, res) => {
@@ -127,6 +139,13 @@ app.use((err, _req, res, _next) => {
 
 // START SERVER
 const port = process.env.PORT || 5000;
+
+process.on('uncaughtException', (err) => {
+  console.error('Uncaught Exception:', err);
+});
+process.on('unhandledRejection', (reason, promise) => {
+  console.error('Unhandled Rejection at:', promise, 'reason:', reason);
+});
 
 if (require.main === module) {
   app.listen(port, () => {

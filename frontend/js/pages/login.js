@@ -65,8 +65,8 @@ form.addEventListener('submit', async (e) => {
   const btn = form.querySelector('[type=submit]');
   busy(btn, true, 'Signing in');
   try {
-    const { token, user } = await api.login(form.email.value.trim(), form.password.value);
-    session.save(token, user);
+    const { token, user, session_id } = await api.login(form.email.value.trim(), form.password.value);
+    session.save(token, user, session_id);
     go();
   } catch (ex) {
     msg.innerHTML = `<div class="form-error" role="alert">${esc(ex.message)}</div>`;
